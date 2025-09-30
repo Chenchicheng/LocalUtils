@@ -1,0 +1,32 @@
+<html>
+<textarea  id="input_area" rows="50" cols="33"></textarea>
+<button onclick="change_content()">change</button>
+<button onclick="revert_content()">revert</button>
+<textarea  id="output_area" rows="50" cols="100"></textarea>
+<script>
+function change_content(){
+var res=document.getElementById("input_area").value;
+var array=res.split('\n');
+var result="";
+for(var i=0; i<array.length;i++){
+	if(i==0) {
+	result+=("('")+(array[i])+("',")
+	} else if(i==array.length-1){
+	result+=("'")+(array[i])+("')")
+	} else {	
+	result+=("'")+(array[i])+("',")
+	}
+} 
+document.getElementById("output_area").value=result;
+}
+function revert_content(){
+var res=document.getElementById("input_area").value;
+var array=res.split('\n');
+var result="";
+for(var j=0; j<array.length;j++){
+	result+=array[j].trim();
+} 	
+document.getElementById("output_area").value=result;
+}
+</script>
+</html>

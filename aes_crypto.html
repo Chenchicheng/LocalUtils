@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AES 加解密工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+        
+        .section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 12px;
+            border: 2px dashed #4CAF50;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+        
+        .file-input-label:hover {
+            background: #e8f5e8;
+            border-color: #45a049;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .result.success {
+            background: #e8f5e9;
+            border: 1px solid #4caf50;
+            color: #2e7d32;
+        }
+        
+        .result.error {
+            background: #ffebee;
+            border: 1px solid #f44336;
+            color: #c62828;
+        }
+        
+        .key-gen {
+            display: flex;
+            align-items: end;
+            gap: 10px;
+        }
+        
+        .key-gen input {
+            flex: 1;
+        }
+        
+        .key-gen button {
+            flex: none;
+            width: 100px;
+        }
+        
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #607D8B;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .copy-btn:hover {
+            background: #546E7A;
+        }
+        
+        @media (max-width: 600px) {
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .key-gen {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .key-gen button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 AES 加解密工具</h1>
+            <p>安全的文本和文件加解密解决方案</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- 密钥设置部分 -->
+            <div class="section">
+                <h3>🔑 密钥设置</h3>
+                <div class="form-group">
+                    <label for="encryptionKey">加密密钥:</label>
+                    <div class="key-gen">
+                        <input type="password" id="encryptionKey" placeholder="输入您的密钥（至少8位字符）">
+                        <button type="button" class="btn-secondary" onclick="generateRandomKey()">随机生成</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="keyLength">密钥长度:</label>
+                    <select id="keyLength">
+                        <option value="128">128位 (16字节)</option>
+                        <option value="192">192位 (24字节)</option>
+                        <option value="256" selected>256位 (32字节)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 文本加解密部分 -->
+            <div class="section">
+                <h3>📝 文本加解密</h3>
+                <div class="form-group">
+                    <label for="inputText">输入文本:</label>
+                    <textarea id="inputText" placeholder="在此输入要加密或解密的文本..."></textarea>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn-primary" onclick="encryptText()">🔒 加密文本</button>
+                    <button type="button" class="btn-secondary" onclick="decryptText()">🔓 解密文本</button>
+                    <button type="button" class="btn-danger" onclick="clearTextFields()">🗑️ 清空</button>
+                </div>
+                <div id="textResult"></div>
+            </div>
+            
+            <!-- 文件加解密部分 -->
+            <div class="section">
+                <h3>📁 文件加解密</h3>
+                <div class="form-group">
+                    <label>选择文件:</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="fileInput" onchange="handleFileSelect(event)">
+                        <label for="fileInput" class="file-input-label">
+                            📎 点击选择文件或拖拽文件到此处
+                        </label>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn-primary" onclick="encryptFile()">🔒 加密文件</button>
+                    <button type="button" class="btn-secondary" onclick="decryptFile()">🔓 解密文件</button>
+                </div>
+                <div id="fileResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        let selectedFile = null;
+
+        // 生成随机密钥
+        function generateRandomKey() {
+            const keyLength = parseInt(document.getElementById('keyLength').value);
+            const keyBytes = keyLength / 8;
+            const randomBytes = CryptoJS.lib.WordArray.random(keyBytes);
+            const randomKey = randomBytes.toString(CryptoJS.enc.Hex);
+            document.getElementById('encryptionKey').value = randomKey;
+        }
+
+        // 获取密钥
+        function getKey() {
+            const password = document.getElementById('encryptionKey').value;
+            const keyLength = parseInt(document.getElementById('keyLength').value);
+            
+            if (!password) {
+                throw new Error('请输入密钥');
+            }
+            
+            if (password.length < 8) {
+                throw new Error('密钥长度至少需要8个字符');
+            }
+            
+            // 使用PBKDF2从密码生成固定长度的密钥
+            const keyBytes = keyLength / 8;
+            const salt = CryptoJS.enc.Utf8.parse('AES-Tool-Salt-2024'); // 固定盐值，实际应用中应该随机生成
+            const key = CryptoJS.PBKDF2(password, salt, {
+                keySize: keyBytes / 4, // CryptoJS以32位字为单位
+                iterations: 10000
+            });
+            
+            return key;
+        }
+
+        // 加密文本
+        function encryptText() {
+            try {
+                const text = document.getElementById('inputText').value;
+                if (!text) {
+                    showResult('textResult', '请输入要加密的文本', 'error');
+                    return;
+                }
+                
+                const key = getKey();
+                const encrypted = CryptoJS.AES.encrypt(text, key, {
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                
+                const result = encrypted.toString();
+                showResult('textResult', `加密成功！\n\n加密结果：\n${result}`, 'success');
+                addCopyButton('textResult', result);
+                
+            } catch (error) {
+                showResult('textResult', `加密失败：${error.message}`, 'error');
+            }
+        }
+
+        // 解密文本
+        function decryptText() {
+            try {
+                const encryptedText = document.getElementById('inputText').value;
+                if (!encryptedText) {
+                    showResult('textResult', '请输入要解密的文本', 'error');
+                    return;
+                }
+                
+                const key = getKey();
+                const decrypted = CryptoJS.AES.decrypt(encryptedText, key, {
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                
+                const result = decrypted.toString(CryptoJS.enc.Utf8);
+                if (!result) {
+                    throw new Error('解密失败，请检查密钥和加密文本是否正确');
+                }
+                
+                showResult('textResult', `解密成功！\n\n解密结果：\n${result}`, 'success');
+                addCopyButton('textResult', result);
+                
+            } catch (error) {
+                showResult('textResult', `解密失败：${error.message}`, 'error');
+            }
+        }
+
+        // 清空文本字段
+        function clearTextFields() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('textResult').innerHTML = '';
+        }
+
+        // 处理文件选择
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedFile = file;
+                const label = document.querySelector('.file-input-label');
+                label.textContent = `📎 已选择: ${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+            }
+        }
+
+        // 文件转Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Base64转Blob
+        function base64ToBlob(base64, mimeType) {
+            const byteCharacters = atob(base64);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            return new Blob([byteArray], { type: mimeType });
+        }
+
+        // 加密文件
+        async function encryptFile() {
+            try {
+                if (!selectedFile) {
+                    showResult('fileResult', '请先选择一个文件', 'error');
+                    return;
+                }
+                
+                showResult('fileResult', '正在加密文件，请稍候...', 'success');
+                
+                const key = getKey();
+                const base64Data = await fileToBase64(selectedFile);
+                
+                // 创建包含文件信息的数据对象
+                const fileData = {
+                    name: selectedFile.name,
+                    type: selectedFile.type,
+                    size: selectedFile.size,
+                    data: base64Data
+                };
+                
+                const fileDataString = JSON.stringify(fileData);
+                const encrypted = CryptoJS.AES.encrypt(fileDataString, key, {
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                
+                const encryptedData = encrypted.toString();
+                
+                // 创建加密文件并下载
+                const blob = new Blob([encryptedData], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${selectedFile.name}.encrypted`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showResult('fileResult', `文件加密成功！\n已下载加密文件：${selectedFile.name}.encrypted`, 'success');
+                
+            } catch (error) {
+                showResult('fileResult', `文件加密失败：${error.message}`, 'error');
+            }
+        }
+
+        // 解密文件
+        async function decryptFile() {
+            try {
+                if (!selectedFile) {
+                    showResult('fileResult', '请先选择一个加密文件', 'error');
+                    return;
+                }
+                
+                showResult('fileResult', '正在解密文件，请稍候...', 'success');
+                
+                const key = getKey();
+                
+                // 读取加密文件内容
+                const encryptedData = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsText(selectedFile);
+                });
+                
+                // 解密数据
+                const decrypted = CryptoJS.AES.decrypt(encryptedData, key, {
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+                
+                const decryptedString = decrypted.toString(CryptoJS.enc.Utf8);
+                if (!decryptedString) {
+                    throw new Error('解密失败，请检查密钥是否正确');
+                }
+                
+                // 解析文件数据
+                const fileData = JSON.parse(decryptedString);
+                
+                // 创建原始文件并下载
+                const blob = base64ToBlob(fileData.data, fileData.type);
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileData.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showResult('fileResult', `文件解密成功！\n已下载原始文件：${fileData.name}\n文件大小：${(fileData.size / 1024).toFixed(2)} KB`, 'success');
+                
+            } catch (error) {
+                showResult('fileResult', `文件解密失败：${error.message}`, 'error');
+            }
+        }
+
+        // 显示结果
+        function showResult(elementId, message, type) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.innerHTML = `<div class="result ${type}">${message.replace(/\n/g, '<br>')}</div>`;
+        }
+
+        // 添加复制按钮
+        function addCopyButton(elementId, text) {
+            const resultDiv = document.getElementById(elementId);
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn';
+            copyBtn.textContent = '📋 复制结果';
+            copyBtn.onclick = () => {
+                navigator.clipboard.writeText(text).then(() => {
+                    copyBtn.textContent = '✅ 已复制！';
+                    setTimeout(() => {
+                        copyBtn.textContent = '📋 复制结果';
+                    }, 2000);
+                });
+            };
+            resultDiv.appendChild(copyBtn);
+        }
+
+        // 拖拽文件支持
+        const fileInputLabel = document.querySelector('.file-input-label');
+        
+        fileInputLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileInputLabel.style.background = '#e8f5e8';
+            fileInputLabel.style.borderColor = '#45a049';
+        });
+        
+        fileInputLabel.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            fileInputLabel.style.background = '#f9f9f9';
+            fileInputLabel.style.borderColor = '#4CAF50';
+        });
+        
+        fileInputLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileInputLabel.style.background = '#f9f9f9';
+            fileInputLabel.style.borderColor = '#4CAF50';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                selectedFile = files[0];
+                fileInputLabel.textContent = `📎 已选择: ${files[0].name} (${(files[0].size / 1024).toFixed(2)} KB)`;
+                document.getElementById('fileInput').files = files;
+            }
+        });
+
+        // 页面加载完成后生成默认密钥
+        window.addEventListener('load', () => {
+            generateRandomKey();
+        });
+    </script>
+</body>
+</html> 
